@@ -9,14 +9,20 @@ try:
         cursor = banco.cursor()
         cursor.execute("SELECT * FROM amigos WHERE nome LIKE ?", (f"%{busca}%",))
         total = 0
+        data = datetime.today()
 
         for total, amigo in enumerate(cursor, start=1):
 
             try:
                 datetime.strptime(str(amigo['nascimento']), "%Y-%m-%d")
-                nascimento = datetime.strptime((amigo['nascimento']), '%Y-%m-%d').strftime('%d/%m/%Y')
-                idade = datetime.now().year - datetime.strptime(str(amigo['nascimento']), '%Y-%m-%d').year
-                print(f"[{total}] - {amigo['nome']} nasceu em {nascimento} e tem {idade} anos.")
+                nascimento = datetime.strptime((amigo['nascimento']), '%Y-%m-%d')
+                nascimento_formatado = datetime.strftime(nascimento, '%d/%m/%Y')
+                idade = data.year - datetime.strptime(str(amigo['nascimento']), '%Y-%m-%d').year
+
+                if (data.month, data.day) < (nascimento.month, nascimento.day):
+                    idade -= 1
+
+                print(f"[{total}] - {amigo['nome']} nasceu em {nascimento_formatado} e tem {idade} anos.")
             except ValueError:
                 print(f"Data de nascimento inválida para {amigo['nome']}: {amigo['nascimento']}")
 
