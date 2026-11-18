@@ -1,5 +1,5 @@
 import sqlite3
-from datetime import datetime
+from datetime import date
 
 busca = input("Digite o nome do amigo: ").strip()
 
@@ -9,23 +9,25 @@ try:
         cursor = banco.cursor()
         cursor.execute("SELECT * FROM amigos WHERE nome LIKE ?", (f"%{busca}%",))
         total = 0
-        data = datetime.today()
+        data_atual = date.today()
 
         for total, amigo in enumerate(cursor, start=1):
 
             try:
-                datetime.strptime(str(amigo['nascimento']), "%Y-%m-%d")
-                nascimento = datetime.strptime((amigo['nascimento']), '%Y-%m-%d')
-                nascimento_formatado = datetime.strftime(nascimento, '%d/%m/%Y')
-                idade = data.year - datetime.strptime(str(amigo['nascimento']), '%Y-%m-%d').year
-
-                if (data.month, data.day) < (nascimento.month, nascimento.day):
-                    idade -= 1
-
-                print(f"[{total}] - {amigo['nome']} nasceu em {nascimento_formatado} e tem {idade} anos.")
+                nascimento = amigo["nascimento"]
+                if not nascimento:
+                    nascimento_formatado = "sem data de nascimento"
+                else:
+                    data_nascimento = date.fromisoformat(str(nascimento))
+                    idade = data_atual.year - data_nascimento.year
+                    nascimento_formatado = f"nasceu em {data_nascimento:%d/%m/%y} e tem {idade} anos"
             except ValueError:
-                print(f"Data de nascimento inválida para {amigo['nome']}: {amigo['nascimento']}")
+                nascimento_formatado = f"data invalida"
 
+            if (data_atual.month, data_atual.day) < (data_nascimento.month, data_nascimento.day):
+                idade -= 1
+
+            print(f"[{total}] - {amigo['nome']} {nascimento_formatado}")
 
         if total == 0:
             print(f"Nenhum registro encontrado com o nome '{busca}'.")
